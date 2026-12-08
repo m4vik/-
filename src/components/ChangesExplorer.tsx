@@ -35,6 +35,7 @@ interface ChangesExplorerProps {
   onBuildChange: (b: BuildArchetypeId | 'all') => void;
   onQueryChange: (q: string) => void;
   onResetFilters: () => void;
+  onOpenFarms?: () => void;
 }
 
 const POLARITY_META: Record<
@@ -185,7 +186,9 @@ export function ChangesExplorer({
   onBuildChange,
   onQueryChange,
   onResetFilters,
+  onOpenFarms,
 }: ChangesExplorerProps) {
+  const [showCategoryGuide, setShowCategoryGuide] = useState(true);
   const stats = computePatchStats(PATCH_CHANGES);
   const filtered = filterPatchEntries(PATCH_CHANGES, {
     category,
@@ -193,6 +196,9 @@ export function ChangesExplorer({
     build,
     query,
   });
+
+  const activeCategoryMeta =
+    category === 'all' ? null : PATCH_CATEGORIES.find((c) => c.id === category) ?? null;
 
   const polarityTabs: Array<{ id: Polarity | 'all'; label: string }> = [
     { id: 'all', label: 'Все изменения' },
@@ -218,7 +224,7 @@ export function ChangesExplorer({
               <button
                 type="button"
                 onClick={() => onCategoryChange('all')}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   category === 'all'
                     ? 'bg-[#C89B3C]/15 font-semibold text-[#F1CF83]'
                     : 'text-[#BDB5A6] hover:bg-[#191C24] hover:text-white'
@@ -237,7 +243,8 @@ export function ChangesExplorer({
                     key={cat.id}
                     type="button"
                     onClick={() => onCategoryChange(cat.id)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
+                    title={cat.description}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-[#C89B3C]/15 font-semibold text-[#F1CF83]'
                         : 'text-[#BDB5A6] hover:bg-[#191C24] hover:text-white'
@@ -274,7 +281,8 @@ export function ChangesExplorer({
               ))}
             </select>
             <p className="mt-2.5 text-xs leading-relaxed text-[#8E8678]">
-              Наведите курсор на любое подсвеченное умение или уник в списке справа, чтобы открыть карточку PoE2DB.
+              Наведите курсор на любое подсвеченное умение или уник в списке справа, чтобы открыть
+              карточку PoE2DB.
             </p>
           </div>
 
@@ -339,7 +347,7 @@ export function ChangesExplorer({
                   type="search"
                   value={query}
                   onChange={(e) => onQueryChange(e.target.value)}
-                  placeholder="Поиск по камням, механикам, предметам (например: Spark, Decay, Gas Arrow)..."
+                  placeholder="Поиск по камням, механикам, предметам (например: Spark, Decay, Gas Arrow, Атлас)..."
                   className="w-full rounded-md border border-[#322C24] bg-[#0B0C10] py-2.5 pl-9 pr-3 text-sm text-[#F3ECE0] placeholder:text-[#766E61] focus-visible:outline-2 focus-visible:outline-[#C89B3C]"
                 />
               </div>
@@ -384,10 +392,120 @@ export function ChangesExplorer({
               </div>
 
               <p className="font-mono text-xs text-[#8E8678] tabular-nums">
-                Найдено: <span className="font-semibold text-[#E6E1D6]">{filtered.length}</span> из {stats.total}
+                Найдено: <span className="font-semibold text-[#E6E1D6]">{filtered.length}</span> из{' '}
+                {stats.total}
               </p>
             </div>
           </div>
+
+          {/* Category description banner (single category) or Categories guide (when 'all' is active) */}
+          {activeCategoryMeta ? (
+            <section
+              aria-label={`Описание категории: ${activeCategoryMeta.label}`}
+              className="rounded-lg border border-[#3B3122] bg-[#12141B] p-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-[#C89B3C]">
+                    {activeCategoryMeta.highlights} ·{' '}
+                    <span className="font-mono tabular-nums">
+                      {stats.byCategory[activeCategoryMeta.id]} изменений
+                    </span>
+                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-bold text-[#F3ECE0]">
+                    {activeCategoryMeta.label}
+                  </h3>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {activeCategoryMeta.id === 'campaign-endgame' && onOpenFarms && (
+                    <button
+                      type="button"
+                      onClick={onOpenFarms}
+                      className="rounded-md border border-[#C89B3C]/60 bg-[#C89B3C]/15 px-3 py-1.5 text-xs font-semibold text-[#F1CF83] transition-colors hover:bg-[#C89B3C]/25 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Открыть гайд по фермам →
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onCategoryChange('all')}
+                    className="rounded-md border border-[#322C24] bg-[#0B0C10] px-3 py-1.5 text-xs font-medium text-[#BDB5A6] transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Все категории
+                  </button>
+                </div>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#CFC6B6]">
+                {activeCategoryMeta.description}
+              </p>
+            </section>
+          ) : (
+            !hasActiveFilter && (
+              <section
+                aria-label="Описания категорий патча 1.0.0"
+                className="space-y-3"
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-[#25211B] pb-3">
+                  <div>
+                    <h2 className="font-display text-xl font-bold text-[#F3ECE0]">
+                      Структура патчноута: 7 категорий 1.0.0
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#8E8678]">
+                      Нажмите на любую категорию, чтобы отфильтровать соответствующие изменения.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCategoryGuide((prev) => !prev)}
+                    aria-expanded={showCategoryGuide}
+                    className="inline-flex items-center gap-1.5 rounded border border-[#322C24] bg-[#111318] px-3 py-1.5 text-xs font-medium text-[#BDB5A6] transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {showCategoryGuide ? (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Свернуть</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Показать</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {showCategoryGuide && (
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {PATCH_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => onCategoryChange(cat.id)}
+                        className="group flex flex-col justify-between rounded-lg border border-[#26221C] bg-[#111318] p-4 text-left transition-colors hover:border-[#C89B3C]/50 hover:bg-[#151820] cursor-pointer"
+                      >
+                        <div>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display text-base font-bold text-[#F1CF83] group-hover:text-[#F6DC9E]">
+                              {cat.label}
+                            </span>
+                            <span className="font-mono text-xs tabular-nums text-[#8E8678]">
+                              {stats.byCategory[cat.id]}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] font-medium text-[#8E8678]">
+                            {cat.highlights}
+                          </p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#C9C1B2]">
+                            {cat.description}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )
+          )}
 
           {filtered.length === 0 ? (
             <div className="rounded-lg border border-[#26221C] bg-[#111318] p-10 text-center">

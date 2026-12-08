@@ -1,5 +1,11 @@
 import type {
   BuildArchetypeId,
+  FarmFocusId,
+  FarmingStrategyEntry,
+  MetaPivotKind,
+  MetaShiftPivotEntry,
+  MetaTargetGroup,
+  MetaTargetNerfEntry,
   PatchCategoryId,
   PatchChangeEntry,
   Polarity,
@@ -59,11 +65,13 @@ export function filterPatchEntries(
 
 export function computePatchStats(entries: PatchChangeEntry[]): PatchStats {
   const byCategory: Record<PatchCategoryId, number> = {
-    'active-skills': 0,
+    'classes-ascendancies': 0,
+    'combat-skills': 0,
+    'spells-minions': 0,
     'support-gems': 0,
-    ascendancies: 0,
-    'builds-mechanics': 0,
-    'uniques-gear': 0,
+    'mechanics-tree': 0,
+    'items-uniques': 0,
+    'campaign-endgame': 0,
   };
 
   let buffs = 0;
@@ -109,4 +117,104 @@ export function getBuildArchetypeBreakdown(
     newItems: matching.filter((e) => e.polarity === 'new'),
     total: matching.length,
   };
+}
+
+export interface FarmFilterState {
+  focus: FarmFocusId | 'all';
+  polarity: Polarity | 'all';
+  query: string;
+}
+
+export function filterFarmingStrategies(
+  strategies: FarmingStrategyEntry[],
+  filters: FarmFilterState,
+): FarmingStrategyEntry[] {
+  const q = filters.query.trim().toLowerCase();
+
+  return strategies.filter((item) => {
+    if (filters.focus !== 'all' && item.focus !== filters.focus) {
+      return false;
+    }
+    if (filters.polarity !== 'all' && item.polarity !== filters.polarity) {
+      return false;
+    }
+    if (q.length > 0) {
+      const haystack = [
+        item.titleRu,
+        item.subtitleEn,
+        item.focusLabelRu,
+        item.lootTypeRu,
+        item.keyChangeBadge,
+        item.patchSummaryRu,
+        item.strategyAdviceRu,
+        item.atlasSetupRu,
+        item.riskOrCaveatRu ?? '',
+        item.rawLines.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+export function filterMetaTargetNerfs(
+  entries: MetaTargetNerfEntry[],
+  filters: { group: MetaTargetGroup | 'all'; query: string },
+): MetaTargetNerfEntry[] {
+  const q = filters.query.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (filters.group !== 'all' && entry.group !== filters.group) {
+      return false;
+    }
+    if (q.length > 0) {
+      const haystack = [
+        entry.name,
+        entry.ruTitle,
+        entry.groupLabelRu,
+        entry.era055ContextRu,
+        entry.nerfIn100Ru,
+        entry.replacementOrFixRu,
+        entry.relatedEntities.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+export function filterMetaShiftPivots(
+  entries: MetaShiftPivotEntry[],
+  filters: { kind: MetaPivotKind | 'all'; query: string },
+): MetaShiftPivotEntry[] {
+  const q = filters.query.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (filters.kind !== 'all' && entry.kind !== filters.kind) {
+      return false;
+    }
+    if (q.length > 0) {
+      const haystack = [
+        entry.titleRu,
+        entry.subtitleEn,
+        entry.kindLabelRu,
+        entry.migratesFromRu,
+        entry.whyStrongIn100Ru,
+        entry.coreMechanicsRu,
+        entry.keyEntities.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
 }

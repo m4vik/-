@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BuildsMetaView } from './components/BuildsMetaView';
 import { ChangesExplorer } from './components/ChangesExplorer';
+import { FarmingGuideView } from './components/FarmingGuideView';
 import { FullPatchView } from './components/FullPatchView';
 import { HeaderNav, type ActiveTab } from './components/HeaderNav';
 import { HeroSection } from './components/HeroSection';
@@ -38,9 +39,19 @@ export default function App() {
     window.scrollTo({ top: 360, behavior: 'smooth' });
   };
 
+  const handleTabChange = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleOpenFarms = () => {
+    setActiveTab('farms');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   return (
     <div className="min-h-screen bg-[#090A0D] text-[#E6E1D6]">
-      <HeaderNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <HeaderNav activeTab={activeTab} onSelectTab={handleTabChange} />
 
       {activeTab === 'explorer' && (
         <>
@@ -59,6 +70,7 @@ export default function App() {
             onBuildChange={setBuild}
             onQueryChange={setQuery}
             onResetFilters={handleResetFilters}
+            onOpenFarms={handleOpenFarms}
           />
         </>
       )}
@@ -66,6 +78,8 @@ export default function App() {
       {activeTab === 'builds' && (
         <BuildsMetaView onSelectBuild={handleSelectBuildFromMeta} />
       )}
+
+      {activeTab === 'farms' && <FarmingGuideView />}
 
       {activeTab === 'patchnotes' && <FullPatchView />}
 

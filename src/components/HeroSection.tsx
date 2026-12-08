@@ -79,9 +79,9 @@ export function HeroSection({ stats, activePolarity, onQuickPolarity }: HeroSect
               Анализатор патчноута Path of Exile 2
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#CFC6B6] sm:text-base">
-              Разбор ключевых баффов, нерфов и реворков билдов, активных камней, саппортов и
-              уникальных предметов из релиза 1.0.0. Наведите курсор на любое выделенное название,
-              чтобы сразу открыть страницу в PoE2DB.
+              Разбор 7 категорий патча 1.0.0: классы, боевые умения, заклинания, саппорты, древо,
+              уники и эндгейм-фермы. Наведите курсор на любое выделенное название, чтобы сразу
+              открыть страницу в PoE2DB.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
@@ -95,7 +95,7 @@ export function HeroSection({ stats, activePolarity, onQuickPolarity }: HeroSect
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
               <span className="text-xs text-[#A59D8E]">
-                Акты 5–6 · Дуэлянт и Тень · {stats.total} ключевых разборов
+                Акты 5–6 · Атлас 75 очков · {stats.total} ключевых разборов
               </span>
             </div>
           </div>
